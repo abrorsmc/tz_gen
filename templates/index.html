@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Generator - Dual Model System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            position: relative;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .logo i {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-top: 1rem;
+        }
+
+        .ai-badge i {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .status-badge.online {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient);
+            border-radius: 12px;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: none;
+            background: var(--bg-tertiary);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .file-preview.show {
+            display: block;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            border-radius: 8px;
+            font-size: 1.5rem;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-meta {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .remove-file:hover {
+            transform: scale(1.2);
+        }
+
+        /* Structure Preview */
+        .structure-preview {
+            margin-top: 1.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .structure-item {
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        .structure-heading {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .structure-meta {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        /* Form Fields */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .form-label i {
+            color: var(--primary);
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .char-count {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 0.75rem;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-text {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .progress-step {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 0.5rem;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            opacity: 1;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .progress-step.completed {
+            opacity: 1;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .step-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 1rem;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            color: var(--success);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-text {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        /* Error Alert */
+        .alert {
+            display: none;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert.show {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: currentColor;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.25rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--info);
+        }
+
+        .info-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Model Selector */
+        .model-selector {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: var(--bg);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .model-option {
+            flex: 1;
+            padding: 0.5rem;
+            text-align: center;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+
+        .model-option:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .model-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h1>AI Document Generator</h1>
+                <p class="subtitle">
+                    Двухмодельная система: Модель 1 анализирует структуру документа, Модель 2 генерирует новый контент с сохранением форматирования
+                </p>
+                <div class="ai-badge">
+                    <i class="fas fa-robot"></i>
+                    <span>Powered by Ollama + Dual AI Models</span>
+                </div>
+                <div id="ollamaStatus" class="status-badge offline">
+                    <span class="status-dot"></span>
+                    <span>Checking Ollama...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">Шаг 1: Загрузить шаблон</h2>
+                        <p class="card-subtitle">Загрузите документ Word (.docx)</p>
+                    </div>
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Перетащите файл или нажмите для выбора</div>
+                    <div class="upload-hint">Поддерживается только формат .docx</div>
+                    <input type="file" id="fileInput" class="file-input" accept=".docx">
+                </div>
+
+                <div id="filePreview" class="file-preview">
+                    <div class="file-info">
+                        <div class="file-icon">
+                            <i class="fas fa-file-word"></i>
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-meta" id="fileMeta"></div>
+                        </div>
+                        <button class="remove-file" id="removeFile">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <div id="structurePreview" class="structure-preview"></div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Что происходит?</span>
+                    </div>
+                    <div class="info-text">
+                        AI Модель 1 анализирует структуру вашего документа, находит все заголовки (1, 1.1, 1.1.1), подзаголовки и таблицы. Структура НЕ изменяется, только контент будет перегенерирован.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div>
+                        <h2 class="card-title">Шаг 2: Опишите документ</h2>
+                        <p class="card-subtitle">Введите параметры для генерации</p>
+                    </div>
+                </div>
+
+                <div id="errorAlert" class="alert alert-error">
+                    <i class="fas fa-exclamation-triangle alert-icon"></i>
+                    <span id="errorMessage"></span>
+                    <button class="alert-close" onclick="hideAlert()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div id="warningAlert" class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle alert-icon"></i>
+                    <span id="warningMessage"></span>
+                    <button class="alert-close" onclick="hideWarning()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="generateForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-heading"></i>
+                            Название документа
+                            <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="docTitle" 
+                            class="form-input" 
+                            placeholder='Например: "SafetyGuard AI"'
+                            required
+                            maxlength="200"
+                        >
+                        <div class="char-count">
+                            <span id="titleCount">0</span>/200
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-align-left"></i>
+                            Описание документа
+                            <span class="required">*</span>
+                        </label>
+                        <textarea 
+                            id="docDescription" 
+                            class="form-textarea" 
+                            placeholder="Опишите подробно, что должно быть в документе. Чем подробнее описание, тем лучше результат..."
+                            required
+                            maxlength="5000"
+                        ></textarea>
+                        <div class="char-count">
+                            <span id="descCount">0</span>/5000
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-cog"></i>
+                            AI Модель
+                        </label>
+                        <select id="modelSelect" class="form-select">
+                            <option value="gpt-oss:latest" selected>GPT-OSS (рекомендуется для вас)</option>
+                            <option value="gpt-oss:20b">GPT-OSS 20B (если установлена)</option>
+                            <option value="llama3.2:latest">Llama 3.2</option>
+                            <option value="llama3.2:3b">Llama 3.2 3B (быстрая)</option>
+                            <option value="mistral:latest">Mistral</option>
+                            <option value="qwen2.5:latest">Qwen 2.5</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="generateBtn" disabled>
+                        <i class="fas fa-magic"></i>
+                        Генерировать документ
+                    </button>
+                </form>
+
+                <div id="progressContainer" class="progress-container">
+                    <div class="progress-text" id="progressText">Инициализация...</div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="progress-steps">
+                        <div class="progress-step" id="step1">
+                            <div class="step-icon">📄</div>
+                            <div class="step-label">Анализ структуры</div>
+                        </div>
+                        <div class="progress-step" id="step2">
+                            <div class="step-icon">🧠</div>
+                            <div class="step-label">AI Модель 1<br>Создание резюме</div>
+                        </div>
+                        <div class="progress-step" id="step3">
+                            <div class="step-icon">✨</div>
+                            <div class="step-label">AI Модель 2<br>Генерация контента</div>
+                        </div>
+                        <div class="progress-step" id="step4">
+                            <div class="step-icon">📝</div>
+                            <div class="step-label">Создание файла</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultSection" class="result-section">
+                    <div class="result-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="result-title">Документ успешно создан!</h3>
+                    <p class="result-text">Ваш новый документ готов к загрузке</p>
+                    <div class="result-actions">
+                        <button class="btn btn-primary" id="downloadBtn">
+                            <i class="fas fa-download"></i>
+                            Скачать документ
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i>
+                            Создать ещё
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 1.5rem;">
+                    <div class="info-title">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Как это работает?</span>
+                    </div>
+                    <div class="info-text">
+                        <strong>AI Модель 2</strong> читает резюме от Модели 1, понимает какой контент должен быть в каждой секции, и генерирует новый текст на основе вашего описания. Все заголовки, нумерация и структура таблиц остаются без изменений.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-links">
+                <a href="https://ollama.com" target="_blank" class="footer-link">
+                    <i class="fas fa-robot"></i> Ollama
+                </a>
+                <a href="https://github.com" target="_blank" class="footer-link">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+            </div>
+            <p>&copy; 2024 AI Document Generator. Powered by Ollama.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Global state
+        let uploadedFile = null;
+        let uploadedFilename = null;
+        let documentStructure = null;
+
+        // Check Ollama status on load
+        checkOllamaStatus();
+
+        // Character counters
+        document.getElementById('docTitle').addEventListener('input', function(e) {
+            document.getElementById('titleCount').textContent = e.target.value.length;
+        });
+
+        document.getElementById('docDescription').addEventListener('input', function(e) {
+            document.getElementById('descCount').textContent = e.target.value.length;
+        });
+
+        // Upload area events
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        document.getElementById('removeFile').addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetUpload();
+        });
+
+        // Form submission
+        document.getElementById('generateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await generateDocument();
+        });
+
+        // Functions
+        async function checkOllamaStatus() {
+            try {
+                const response = await fetch('/api/check-ollama');
+                const data = await response.json();
+                
+                const statusBadge = document.getElementById('ollamaStatus');
+                
+                if (data.available) {
+                    statusBadge.className = 'status-badge online';
+                    statusBadge.innerHTML = '<span class="status-dot"></span><span>Ollama Online</span>';
+                    
+                    // Update model select if models available
+                    if (data.models && data.models.length > 0) {
+                        const modelSelect = document.getElementById('modelSelect');
+                        modelSelect.innerHTML = '';
+                        
+                        data.models.forEach(model => {
+                            const option = document.createElement('option');
+                            option.value = model;
+                            option.textContent = model;
+                            modelSelect.appendChild(option);
+                        });
+                    }
+                } else {
+                    statusBadge.className = 'status-badge offline';
+                    statusBadge.innerHTML = '<span class="status-dot"></span><span>Ollama Offline</span>';
+                    showWarning('Ollama не запущен. Запустите: ollama serve');
+                }
+            } catch (error) {
+                console.error('Error checking Ollama:', error);
+            }
+        }
+
+        async function handleFileUpload(file) {
+            if (!file.name.endsWith('.docx')) {
+                showError('Поддерживаются только файлы .docx');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showWarning('Анализируем документ...');
+                
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideWarning();
+
+                if (!response.ok) {
+                    showError(data.error || 'Ошибка загрузки файла');
+                    return;
+                }
+
+                uploadedFile = file;
+                uploadedFilename = data.filename;
+                documentStructure = data.structure;
+
+                // Show file preview
+                document.getElementById('fileName').textContent = data.original_name;
+                document.getElementById('fileMeta').textContent = 
+                    `${(file.size / 1024).toFixed(2)} KB • ${data.structure.length} секций`;
+                
+                document.getElementById('filePreview').classList.add('show');
+
+                // Show structure
+                displayStructure(data.structure);
+
+                // Enable generate button
+                document.getElementById('generateBtn').disabled = false;
+
+            } catch (error) {
+                showError('Ошибка при загрузке: ' + error.message);
+            }
+        }
+
+        function displayStructure(structure) {
+            const container = document.getElementById('structurePreview');
+            container.innerHTML = '<h4 style="margin-bottom: 1rem;">Структура документа:</h4>';
+
+            structure.forEach(item => {
+                if (item.type === 'section') {
+                    const div = document.createElement('div');
+                    div.className = 'structure-item';
+                    
+                    const heading = document.createElement('div');
+                    heading.className = 'structure-heading';
+                    heading.textContent = `${item.numbering ? item.numbering + ' ' : ''}${item.heading}`;
+                    
+                    const meta = document.createElement('div');
+                    meta.className = 'structure-meta';
+                    meta.textContent = `Уровень ${item.level} • ${item.paragraphs} параграфов • ${item.tables} таблиц`;
+                    
+                    div.appendChild(heading);
+                    div.appendChild(meta);
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        function resetUpload() {
+            uploadedFile = null;
+            uploadedFilename = null;
+            documentStructure = null;
+            fileInput.value = '';
+            document.getElementById('filePreview').classList.remove('show');
+            document.getElementById('generateBtn').disabled = true;
+        }
+
+        async function generateDocument() {
+            if (!uploadedFilename) {
+                showError('Сначала загрузите документ');
+                return;
+            }
+
+            const title = document.getElementById('docTitle').value.trim();
+            const description = document.getElementById('docDescription').value.trim();
+            const model = document.getElementById('modelSelect').value;
+
+            if (!title || !description) {
+                showError('Заполните все обязательные поля');
+                return;
+            }
+
+            // Show progress
+            document.getElementById('progressContainer').classList.add('show');
+            document.getElementById('generateBtn').disabled = true;
+
+            // Simulate progress steps
+            updateProgress(0, 'Инициализация...', 1);
+            
+            setTimeout(() => {
+                updateProgress(25, 'Анализ структуры документа...', 1);
+            }, 500);
+
+            setTimeout(() => {
+                updateProgress(40, 'AI Модель 1: Создание резюме...', 2);
+            }, 1500);
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        template: uploadedFilename,
+                        title: title,
+                        description: description,
+                        model: model
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Ошибка генерации');
+                }
+
+                // Complete progress
+                updateProgress(75, 'AI Модель 2: Генерация контента...', 3);
+                
+                setTimeout(() => {
+                    updateProgress(95, 'Создание финального документа...', 4);
+                    
+                    setTimeout(() => {
+                        updateProgress(100, 'Готово!', 4);
+                        
+                        // Show result
+                        document.getElementById('resultSection').classList.add('show');
+                        document.getElementById('downloadBtn').onclick = () => {
+                            window.location.href = `/api/download/${data.filename}`;
+                        };
+                    }, 1000);
+                }, 2000);
+
+            } catch (error) {
+                showError(error.message);
+                document.getElementById('progressContainer').classList.remove('show');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function updateProgress(percent, text, step) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = text;
+
+            // Update steps
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                if (i < step) {
+                    stepEl.className = 'progress-step completed';
+                } else if (i === step) {
+                    stepEl.className = 'progress-step active';
+                } else {
+                    stepEl.className = 'progress-step';
+                }
+            }
+        }
+
+        function resetForm() {
+            // Reset form
+            document.getElementById('generateForm').reset();
+            document.getElementById('titleCount').textContent = '0';
+            document.getElementById('descCount').textContent = '0';
+            
+            // Hide sections
+            document.getElementById('progressContainer').classList.remove('show');
+            document.getElementById('resultSection').classList.remove('show');
+            
+            // Reset upload
+            resetUpload();
+            
+            // Enable button if file was uploaded
+            document.getElementById('generateBtn').disabled = true;
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorAlert').classList.add('show');
+        }
+
+        function hideAlert() {
+            document.getElementById('errorAlert').classList.remove('show');
+        }
+
+        function showWarning(message) {
+            document.getElementById('warningMessage').textContent = message;
+            document.getElementById('warningAlert').classList.add('show');
+        }
+
+        function hideWarning() {
+            document.getElementById('warningAlert').classList.remove('show');
+        }
+
+        // Check Ollama every 30 seconds
+        setInterval(checkOllamaStatus, 30000);
+    </script>
+</body>
+</html>

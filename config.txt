@@ -1,0 +1,101 @@
+# Configuration for AI Document Generator
+
+# Ollama Settings
+OLLAMA_BASE_URL=http://localhost:11434
+DEFAULT_MODEL=llama3.2:latest
+
+# Model Parameters
+# Temperature: 0.0 (conservative) to 1.0 (creative)
+TEMPERATURE=0.7
+
+# Max tokens per generation
+# Smaller = faster, Larger = more detailed
+MAX_TOKENS=2000
+
+# Model Selection for Different Tasks
+ANALYZER_MODEL=llama3.2:latest      # Model 1: Structure analysis
+GENERATOR_MODEL=llama3.2:latest     # Model 2: Content generation
+
+# Available Models (install with: ollama pull <model>)
+# - llama3.2:3b        - Fast, low memory (4GB RAM)
+# - llama3.2:latest    - Balanced (8GB RAM)
+# - mistral:latest     - Good quality (8GB RAM)
+# - qwen2.5:latest     - Best for multilingual (16GB RAM)
+# - gpt-oss:20b        - Highest quality (32GB RAM)
+
+# Performance Tuning
+OLLAMA_NUM_PARALLEL=1              # Parallel requests (1 = sequential)
+OLLAMA_MAX_LOADED_MODELS=1         # Max models in memory
+OLLAMA_NUM_GPU=1                   # Number of GPUs to use (0 = CPU only)
+
+# Flask Settings
+FLASK_HOST=0.0.0.0
+FLASK_PORT=5000
+FLASK_DEBUG=True
+
+# File Upload Limits
+MAX_FILE_SIZE_MB=32
+
+# Content Generation
+MIN_PARAGRAPHS_PER_SECTION=1
+MAX_PARAGRAPHS_PER_SECTION=5
+PRESERVE_ORIGINAL_FORMATTING=True
+
+# Logging
+LOG_LEVEL=INFO
+LOG_FILE=app.log
+
+# Advanced: Custom System Prompts
+
+# System prompt for Model 1 (Analyzer)
+ANALYZER_SYSTEM_PROMPT="""
+You are a professional document analyst. Your task is to:
+1. Analyze document structure and identify sections
+2. Understand the purpose of each section
+3. Summarize content accurately and concisely
+4. Identify table structures and their purposes
+
+Provide clear, structured summaries that will help another AI model 
+generate appropriate content for each section.
+"""
+
+# System prompt for Model 2 (Generator)
+GENERATOR_SYSTEM_PROMPT="""
+You are a professional technical writer. Your task is to:
+1. Read and understand the template structure
+2. Generate detailed, professional content
+3. Match the tone and style of technical documentation
+4. Write clear, informative text based on user requirements
+
+Always maintain professional quality and attention to detail.
+Write in the language of the user's description.
+"""
+
+# Language Settings
+# If user description is in Russian, force Russian output
+AUTO_DETECT_LANGUAGE=True
+DEFAULT_LANGUAGE=ru
+
+# Quality Control
+# Minimum content length per paragraph (words)
+MIN_PARAGRAPH_LENGTH=50
+
+# Maximum content length per paragraph (words)
+MAX_PARAGRAPH_LENGTH=300
+
+# Retry settings if generation fails
+MAX_RETRIES=3
+RETRY_DELAY_SECONDS=2
+
+# Cache Settings
+# Cache analyzed structures to speed up regeneration
+ENABLE_STRUCTURE_CACHE=True
+CACHE_EXPIRY_HOURS=24
+
+# Output Settings
+OUTPUT_FILENAME_PATTERN={title}_{timestamp}.docx
+TIMESTAMP_FORMAT=%Y%m%d_%H%M%S
+
+# Security
+ALLOWED_FILE_EXTENSIONS=.docx
+SANITIZE_FILENAMES=True
